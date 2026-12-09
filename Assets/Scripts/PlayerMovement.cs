@@ -1,7 +1,8 @@
 using Unity.Netcode;
 using UnityEngine;
-
 [RequireComponent(typeof(Rigidbody))]
+
+[RequireComponent(typeof(Renderer))]
 public class PlayerMovement : NetworkBehaviour {
     [Header("Movimiento")]
     public float moveForce = 15f;
@@ -18,10 +19,11 @@ public class PlayerMovement : NetworkBehaviour {
         if (IsOwner) {
             Vector3 force = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
             MoveRequestRPC(force);
+            UpdateColorClientRPC(render.material.color);
         }
     }
 
-    private void ChangeColorRandom() {
+    public void ChangeColorRandom() {
         if (render != null) {
             render.material.color = new Color(Random.value, Random.value, Random.value);
         }
@@ -52,4 +54,8 @@ public class PlayerMovement : NetworkBehaviour {
         }
     }
 
+    [Rpc(SendTo.ClientsAndHost)]
+    public void UpdateColorClientRPC(Color color) {
+        render.material.color = color;
+    }
 }
